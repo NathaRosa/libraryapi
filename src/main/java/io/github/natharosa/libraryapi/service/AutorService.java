@@ -3,8 +3,10 @@ package io.github.natharosa.libraryapi.service;
 import io.github.natharosa.libraryapi.controller.dto.AutorDTO;
 import io.github.natharosa.libraryapi.exceptions.OperacaoNaoPermitidaException;
 import io.github.natharosa.libraryapi.model.Autor;
+import io.github.natharosa.libraryapi.model.Usuario;
 import io.github.natharosa.libraryapi.repository.AutorRepository;
 import io.github.natharosa.libraryapi.repository.LivroRepository;
+import io.github.natharosa.libraryapi.security.SecurityService;
 import io.github.natharosa.libraryapi.validator.AutorValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,9 +25,12 @@ public class AutorService {
     private final AutorRepository repository;
     private final AutorValidator validator;
     private final LivroRepository livroRepository;
+    private final SecurityService securityService;
 
     public Autor salvar(Autor autor) {
         validator.validar(autor);
+        Usuario usuario = securityService.obterUsuarioLogado();
+        autor.setUsuario(usuario);
         return repository.save(autor);
     }
 
